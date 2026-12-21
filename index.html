@@ -47,8 +47,9 @@ var C = {
   6: intent("dealer.heydealer.com/cars/" + h + "/?referrer=auction&auction_order=default", "https"),
   7: intent("main")
 };
-var mode = q.get("m");  // 확정된 방식 번호 (테스트 후 지정)
-if (q.get("test") || !mode) {
+var mode = q.get("m") || "1";  // 형님 폰 테스트 결과: 1번(heydealerfordealer://cars/{h})이 차량 화면으로 열림
+var ua = navigator.userAgent;
+if (q.get("test")) {
   document.getElementById("test").className = "";
   var box = document.getElementById("btns");
   Object.keys(C).forEach(function (k) {
@@ -59,10 +60,11 @@ if (q.get("test") || !mode) {
   });
 } else {
   document.getElementById("open").className = "";
-  var url = C[mode] || C[7];
+  var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var url = isAndroid ? (C[mode] || C[1]) : (SCHEME + "://cars/" + h);
   document.getElementById("openBtn").href = url;
   document.getElementById("webBtn").href = web;
-  location.href = url;
+  if (isAndroid || isIOS) location.href = url; else location.replace(web);  // PC면 웹으로
 }
 </script>
 </body>
