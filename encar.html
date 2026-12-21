@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>엔카파트너 앱으로 열기</title>
+<style>
+  body{font-family:-apple-system,"Malgun Gothic",sans-serif;margin:0;padding:24px 16px;background:#f4f5f7;color:#1b1d21}
+  h1{font-size:20px;margin:0 0 6px}
+  p{color:#555;font-size:14px;margin:0 0 18px;line-height:1.5}
+  a.btn{display:block;background:#e8402b;color:#fff;text-decoration:none;font-size:17px;font-weight:600;
+        padding:16px;border-radius:12px;margin:0 0 12px;text-align:center}
+  a.btn small{display:block;font-weight:400;font-size:12px;opacity:.85;margin-top:4px;word-break:break-all}
+  a.sub{background:#fff;color:#e8402b;border:1px solid #e8402b}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div id="open" class="hide">
+  <h1>엔카파트너 앱을 여는 중…</h1>
+  <p>앱이 자동으로 열리지 않으면 아래 버튼을 누르세요.</p>
+  <a class="btn" id="openBtn" href="#">엔카파트너 앱에서 열기</a>
+  <a class="btn sub" id="webBtn" href="#">웹 페이지로 보기</a>
+</div>
+<div id="test" class="hide">
+  <h1>엔카파트너 앱 연결 테스트</h1>
+  <p>버튼을 <b>위에서부터 하나씩</b> 눌러보세요.<br>
+     앱이 열리고 <b>그 차량 화면</b>이 나오는 버튼의 <b>번호</b>를 알려주세요.<br>
+     (앱 첫 화면만 나오면 "첫화면", 아무 반응 없으면 "안됨")</p>
+  <div id="btns"></div>
+</div>
+<script>
+// 엔카파트너(com.encar.noah): encarnoahapp://...?loadUrl=<https 주소> 를 앱 웹뷰로 연다 (APK 1.5.2 분석)
+var PKG = "com.encar.noah", SCHEME = "encarnoahapp";
+var q = new URLSearchParams(location.search);
+var web = q.get("u") || "";
+if (!/^https:\/\/dealer\.encar\.com\//.test(web)) web = "https://dealer.encar.com/";
+var L = encodeURIComponent(web);
+function intent(hq) { return "intent://" + hq + "#Intent;scheme=" + SCHEME + ";package=" + PKG + ";end"; }
+var C = {
+  1: intent("open?loadUrl=" + L),
+  2: SCHEME + "://open?loadUrl=" + L,
+  3: intent("?loadUrl=" + L),
+  4: intent("main")
+};
+var mode = q.get("m") || "1";
+var ua = navigator.userAgent;
+if (q.get("test")) {
+  document.getElementById("test").className = "";
+  var box = document.getElementById("btns");
+  Object.keys(C).forEach(function (k) {
+    var a = document.createElement("a");
+    a.className = "btn"; a.href = C[k];
+    a.innerHTML = k + "번 <small>" + C[k].split("?")[0].split("#")[0] + "</small>";
+    box.appendChild(a);
+  });
+} else {
+  document.getElementById("open").className = "";
+  var isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  var url = isAndroid ? (C[mode] || C[1]) : (SCHEME + "://open?loadUrl=" + L);
+  document.getElementById("openBtn").href = url;
+  document.getElementById("webBtn").href = web;
+  if (isAndroid || isIOS) location.href = url; else location.replace(web);
+}
+</script>
+</body>
+</html>
